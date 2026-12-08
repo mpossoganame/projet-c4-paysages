@@ -3,6 +3,7 @@ import torch
 import torch.nn as nn
 from torchvision import models, transforms
 from PIL import Image
+import os
 
 # --- Configuration de la page ---
 st.set_page_config(page_title="Classification de Paysages", page_icon="🏞️", layout="wide")
@@ -29,7 +30,28 @@ def load_model():
     model = models.resnet18(weights=None)
     num_features = model.fc.in_features
     model.fc = nn.Linear(num_features, 6)
-    model.load_state_dict(torch.load("resnet18_intel.pth", map_location='cpu'))
+    
+    # Recherche robuste du fichier modèle
+    # On cherche dans le dossier actuel, puis dans le dossier parent (racine)
+    possible_paths = [
+        "resnet18_intel.pth",
+        os.path.join(os.path.dirname(__file__), "resnet18_intel.pth"),
+        os.path.join(os.path.dirname(__file__), "..", "resnet18_intel.pth"),
+        "/mount/src/projet-c4-paysages/app/resnet18_intel.pth",
+        "/mount/src/projet-c4-paysages/resnet18_intel.pth"
+    ]
+    
+    model_path = None
+    for path in possible_paths:
+        if os.path.exists(path):
+            model_path = path
+            break
+    
+    if model_path is None:
+        st.error(f"Modèle introuvable. Chemins testés : {possible_paths}")
+        st.stop()
+    
+    model.load_state_dict(torch.load(model_path, map_location='cpu'))
     model.eval()
     return model
 
