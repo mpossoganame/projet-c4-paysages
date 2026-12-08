@@ -1,0 +1,9 @@
+archive/seg_train/
+archive/seg_test/
+archive/seg_pred/
+archive/*.zip
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+Doc2.docx
+appp.py
